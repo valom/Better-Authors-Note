@@ -30,8 +30,9 @@ https://github.com/valom/Better-Authors-Note
 
 ## Use
 
+- **Author's Note** in the bottom-left menu opens this extension instead of the built-in panel. Turn that off in the extension settings if you want the original back. The panel also has a **Built-in note** button that opens the original.
 - Wand menu → **Better Author's Note**, or type `/ban`
-- Extensions panel → **Better Author's Note** for the on/off switch, export and import
+- Extensions panel → **Better Author's Note** for the on/off switches, export and import
 
 ### Slash commands
 

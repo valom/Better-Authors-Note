@@ -67,6 +67,7 @@ function settings() {
     if (!all[MODULE] || typeof all[MODULE] !== 'object') all[MODULE] = {};
     const s = all[MODULE];
     if (typeof s.enabled !== 'boolean') s.enabled = true;
+    if (typeof s.replaceBuiltIn !== 'boolean') s.replaceBuiltIn = true;
     if (!Array.isArray(s.global)) s.global = [];
     if (!Array.isArray(s.library)) s.library = [];
     return s;
@@ -487,6 +488,10 @@ const ui = {
                         this.select('chat', note.id);
                     },
                 }, icon('fa-file-import'), ' Import built-in note'),
+                settings().replaceBuiltIn && hasChat() && h('button', {
+                    class: 'menu_button', title: 'Open SillyTavern\'s original Author\'s Note panel',
+                    onclick: async () => { await this.popup?.completeAffirmative(); openBuiltInNote(); },
+                }, icon('fa-up-right-from-square'), ' Built-in note'),
                 h('button', { class: 'menu_button', title: 'See exactly what the next reply will receive', onclick: () => showPreview() },
                     icon('fa-eye'), ' Preview'),
                 h('button', { class: 'menu_button ban-primary', onclick: () => this.createInView() },
@@ -872,6 +877,12 @@ function addSettingsDrawer() {
                     onchange: e => { settings().enabled = e.target.checked; ctx().saveSettingsDebounced(); applyInjections(); ui.refresh(); },
                 }),
                 h('span', { text: 'Send notes to the AI' })),
+            h('label', { class: 'checkbox_label' },
+                h('input', {
+                    type: 'checkbox', checked: s.replaceBuiltIn,
+                    onchange: e => { settings().replaceBuiltIn = e.target.checked; ctx().saveSettingsDebounced(); applyMenuReplacement(); ui.refresh(); },
+                }),
+                h('span', { text: 'Open this instead of the built-in Author\'s Note (bottom-left menu)' })),
             h('div', { class: 'ban-settings-buttons' },
                 h('button', { class: 'menu_button', onclick: () => ui.open() }, icon('fa-feather-pointed'), ' Open notes'),
                 h('button', { class: 'menu_button', title: 'Download your global and library notes', onclick: exportNotes }, icon('fa-file-export'), ' Export'),
@@ -879,6 +890,39 @@ function addSettingsDrawer() {
                 fileInput),
             h('small', { text: 'Also in the wand menu, or type /ban. Card notes travel inside the character card. Chat notes are saved with the chat.' })));
     document.getElementById('extensions_settings2')?.append(drawer);
+}
+
+// The built-in Author's Note entry in the options menu (bottom left).
+// It has two jQuery click handlers bound at startup, so instead of fighting them we hide it
+// and show our own copy in its place. The original stays usable through openBuiltInNote().
+const BUILT_IN_ID = 'option_toggle_AN';
+const REPLACEMENT_ID = 'ban_option_toggle_AN';
+
+function applyMenuReplacement() {
+    const original = document.getElementById(BUILT_IN_ID);
+    if (!original) return;
+    let replacement = document.getElementById(REPLACEMENT_ID);
+    if (settings().replaceBuiltIn) {
+        if (!replacement) {
+            replacement = original.cloneNode(true);
+            replacement.id = REPLACEMENT_ID;
+            replacement.title = 'Better Author\'s Note';
+            replacement.addEventListener('click', () => {
+                $('#options').hide();
+                ui.open(hasChat() ? 'active' : 'global');
+            });
+            original.after(replacement);
+        }
+        original.style.display = 'none';
+        replacement.style.display = '';
+    } else {
+        replacement?.remove();
+        original.style.display = '';
+    }
+}
+
+function openBuiltInNote() {
+    document.getElementById(BUILT_IN_ID)?.click();
 }
 
 function addWandButton() {
@@ -976,6 +1020,7 @@ function init() {
     cleanAll();
     addSettingsDrawer();
     addWandButton();
+    applyMenuReplacement();
     registerCommands();
     const { eventSource, eventTypes } = ctx();
     eventSource.on(eventTypes.CHAT_CHANGED, onChatChanged);
