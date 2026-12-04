@@ -34,6 +34,11 @@
     align-items: center;
     gap: 10px;
     min-width: 0;
+    max-width: 100%;
+}
+
+.ban-brand > div {
+    min-width: 0;
 }
 
 .ban-brand-icon {
@@ -100,6 +105,12 @@
 .ban-search {
     margin: 0 0 6px 0 !important;
     width: 100%;
+}
+
+.ban-nav-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .ban-nav-item {
@@ -495,18 +506,64 @@
         grid-template-rows: auto 1fr;
     }
 
+    /* One swipeable row of scope tabs instead of a tall list */
     .ban-nav {
         flex-direction: row;
         flex-wrap: wrap;
+        min-width: 0;
     }
 
     .ban-search {
         flex-basis: 100%;
     }
 
+    .ban-nav-tabs {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ban-nav-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
     .ban-nav-item {
-        padding: 5px 8px;
-        border-left-width: 1px;
+        flex: none;
+        padding: 6px 10px;
+        min-height: 36px;
+        border: 1px solid var(--ban-line);
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    /* Bigger touch targets */
+    .ban-panel input[type="checkbox"] {
+        width: 22px !important;
+        height: 22px !important;
+        flex: none;
+    }
+
+    .ban-item > input[type="checkbox"] {
+        margin-top: 0;
+    }
+
+    .ban-chip,
+    .ban-segment button {
+        min-height: 34px;
+        padding: 6px 12px;
+    }
+
+    .ban-actions .menu_button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .ban-editor {
+        padding: 10px;
     }
 
     .ban-nav-item.active {
@@ -529,6 +586,19 @@
     .ban-header {
         flex-direction: column;
         align-items: stretch;
+        min-width: 0;
+        gap: 6px;
+        padding-bottom: 8px;
+    }
+
+    .ban-header-actions .menu_button {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: 6px 8px;
+    }
+
+    .ban-body {
+        gap: 8px;
     }
 
     .ban-where {

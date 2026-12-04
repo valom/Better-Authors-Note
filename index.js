@@ -458,6 +458,12 @@ const ui = {
             this.renderNav(), this.renderList(), this.renderEditor()));
         const list = root.querySelector('.ban-list');
         if (list) list.scrollTop = scrollTop;
+        // On phones the tabs are one scrolling row; keep the chosen one in view.
+        const tabs = root.querySelector('.ban-nav-tabs');
+        const activeTab = tabs?.querySelector('.ban-nav-item.active');
+        if (tabs && activeTab && tabs.scrollWidth > tabs.clientWidth) {
+            tabs.scrollLeft = activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2;
+        }
     },
 
     renderHeader() {
@@ -525,7 +531,7 @@ const ui = {
         });
         return h('nav', { class: 'ban-nav' },
             search,
-            Object.entries(VIEWS).map(([key, v]) => {
+            h('div', { class: 'ban-nav-tabs' }, Object.entries(VIEWS).map(([key, v]) => {
                 const disabled = (key === 'card' || key === 'chat') && !scopeAvailable(key);
                 return h('button', {
                     class: `ban-nav-item ban-scope-${key}${this.view === key ? ' active' : ''}`,
@@ -533,7 +539,7 @@ const ui = {
                     title: disabled ? unavailableReason(key) : (SCOPES[key]?.hint ?? ''),
                     onclick: () => { this.view = key; this.selected = null; this.render(); },
                 }, icon(v.icon), h('span', { text: v.label }), h('span', { class: 'ban-count', text: disabled ? '–' : counts[key] }));
-            }));
+            })));
     },
 
     itemsForView() {
